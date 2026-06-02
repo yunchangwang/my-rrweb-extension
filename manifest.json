@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "RRWeb Screen Recorder",
+  "version": "2.0.0",
+  "description": "使用 rrweb 录制网页操作并支持回放，新增跨页录制功能",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "tabs"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["lib/rrweb.min.js", "contentScript.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "lib/rrweb.min.js",
+        "lib/rrweb-player.min.js",
+        "replay.html",
+        "replay.js",
+        "replay-loader.html",
+        "replay-loader.js",
+        "replay-crosspage.html",
+        "replay-crosspage.js",
+        "recording-control.html",
+        "recording-control.js",
+        "indexeddb-storage.js",
+        "test-indexeddb.html",
+        "test-indexeddb.js",
+        "test-loader.html"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

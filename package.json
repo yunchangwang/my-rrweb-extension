@@ -1,0 +1,10 @@
+{
+  "name": "my-rrweb-extension",
+  "version": "1.0.0",
+  "description": "使用 rrweb 实现的浏览器录屏插件",
+  "scripts": {
+    "download-rrweb": "curl -o lib/rrweb.min.js https://cdn.jsdelivr.net/npm/rrweb@latest/dist/rrweb.min.js && curl -o lib/rrweb-player.min.js https://cdn.jsdelivr.net/npm/rrweb-player@latest/dist/index.js"
+  },
+  "devDependencies": {},
+  "dependencies": {}
+}

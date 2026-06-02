@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>测试加载器</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .test-result {
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 4px;
+    }
+    .success { background: #d4edda; color: #155724; }
+    .error { background: #f8d7da; color: #721c24; }
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 4px;
+      background: #667eea;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover { background: #5568d3; }
+  </style>
+</head>
+<body>
+  <h1>🔍 回放加载器测试</h1>
+
+  <div id="results"></div>
+
+  <div style="margin-top: 20px;">
+    <button onclick="testDirectLink()">1. 直接打开 replay-loader.html</button>
+    <button onclick="testThroughPopup()">2. 通过 popup 打开（完整流程）</button>
+  </div>
+
+  <script>
+    function addResult(message, isSuccess) {
+      const resultsDiv = document.getElementById('results');
+      const resultDiv = document.createElement('div');
+      resultDiv.className = 'test-result ' + (isSuccess ? 'success' : 'error');
+      resultDiv.textContent = message;
+      resultsDiv.appendChild(resultDiv);
+    }
+
+    function testDirectLink() {
+      const url = chrome.runtime.getURL('replay-loader.html');
+      addResult('准备打开: ' + url, true);
+      setTimeout(() => {
+        chrome.tabs.create({ url: url });
+      }, 1000);
+    }
+
+    function testThroughPopup() {
+      addResult('请关闭此测试页面，然后通过插件 popup 进行完整流程测试', true);
+      addResult('步骤：录制 → 停止 → 点击回放', true);
+    }
+
+    // 页面加载时的初始检查
+    window.addEventListener('load', () => {
+      addResult('测试页面已加载', true);
+
+      // 检查 replay-loader.html 是否存在
+      fetch(chrome.runtime.getURL('replay-loader.html'))
+        .then(response => {
+          if (response.ok) {
+            addResult('replay-loader.html 文件存在', true);
+          } else {
+            addResult('replay-loader.html 文件不存在', false);
+          }
+        })
+        .catch(error => {
+          addResult('检查文件失败: ' + error.message, false);
+        });
+
+      // 检查 replay-loader.js 是否存在
+      fetch(chrome.runtime.getURL('replay-loader.js'))
+        .then(response => {
+          if (response.ok) {
+            addResult('replay-loader.js 文件存在', true);
+          } else {
+            addResult('replay-loader.js 文件不存在', false);
+          }
+        })
+        .catch(error => {
+          addResult('检查脚本失败: ' + error.message, false);
+        });
+    });
+  </script>
+</body>
+</html>

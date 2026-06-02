@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RRWeb 回放</title>
+  <link rel="stylesheet" href="replay.css">
+</head>
+<body>
+  <div class="header">
+    <h1>📹 RRWeb 回放</h1>
+    <div class="controls">
+      <button id="playPauseBtn" class="btn">⏸️ 暂停</button>
+      <button id="restartBtn" class="btn">🔄 重新播放</button>
+      <button id="fixPositionBtn" class="btn">🔧 修复定位</button>
+      <button id="autoFitBtn" class="btn">📐 自动适应</button>
+      <button id="zoomOutBtn" class="btn">➖ 缩小</button>
+      <button id="zoomResetBtn" class="btn">🔍 重置</button>
+      <button id="zoomInBtn" class="btn">➕ 放大</button>
+      <button id="downloadBtn" class="btn">💾 下载视频</button>
+    </div>
+    <div class="zoom-info">
+      <span>当前缩放: <span id="zoomLevel">100%</span></span>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="player"></div>
+  </div>
+
+  <div class="info">
+    <p><strong>录制信息:</strong></p>
+    <p>URL: <span id="urlInfo">加载中...</span></p>
+    <p>事件数: <span id="eventCountInfo">加载中...</span></p>
+    <p>时间: <span id="timestampInfo">加载中...</span></p>
+  </div>
+
+  <script src="lib/rrweb-player.min.js"></script>
+  <script src="replay.js"></script>
+</body>
+</html>

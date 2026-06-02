@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RRWeb 录屏控制</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📹 RRWeb 录屏</h1>
+    </div>
+
+    <div class="status-section">
+      <div class="status-item">
+        <span class="label">状态:</span>
+        <span id="recordingStatus" class="status-badge inactive">未录制</span>
+      </div>
+      <div class="status-item">
+        <span class="label">事件数:</span>
+        <span id="eventCount" class="count-badge">0</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="openCrossPageBtn" class="btn btn-crosspage">
+        <span class="icon">🎬</span>
+        打开跨页录制面板
+      </button>
+      <button id="startBtn" class="btn btn-primary">
+        <span class="icon">▶️</span>
+        开始单页录制
+      </button>
+      <button id="stopBtn" class="btn btn-danger" disabled>
+        <span class="icon">⏸️</span>
+        停止录制
+      </button>
+    </div>
+
+    <div class="section-divider">
+      <span class="divider-text">或</span>
+    </div>
+
+    <div class="actions">
+      <button id="replayBtn" class="btn btn-secondary" disabled>
+        <span class="icon">🔄</span>
+        回放录制
+      </button>
+      <button id="clearBtn" class="btn btn-warning" disabled>
+        <span class="icon">🗑️</span>
+        清除数据
+      </button>
+    </div>
+
+    <div class="info">
+      <p>💡 使用提示:</p>
+      <ul>
+        <li>点击"开始录制"开始记录当前页面操作</li>
+        <li>点击"停止录制"保存录制内容</li>
+        <li>点击"回放录制"在新标签页查看回放</li>
+        <li>导入和导出数据请打开跨页录制面板</li>
+      </ul>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跨页录制回放</title>
+  <link rel="stylesheet" href="replay.css">
+  <style>
+    .chapters-panel {
+      position: fixed;
+      right: 20px;
+      top: 20px;
+      width: 300px;
+      max-height: calc(100vh - 40px);
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+    }
+
+    .chapters-header {
+      padding: 16px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chapters-toggle {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chapters-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+    }
+
+    .chapter-item {
+      padding: 12px;
+      margin-bottom: 8px;
+      background: #f8f9fa;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border-left: 3px solid transparent;
+    }
+
+    .chapter-item:hover {
+      background: #e9ecef;
+      border-left-color: #667eea;
+      transform: translateX(-2px);
+    }
+
+    .chapter-item.active {
+      background: #e7f3ff;
+      border-left-color: #667eea;
+    }
+
+    .chapter-index {
+      font-weight: 600;
+      color: #667eea;
+      margin-bottom: 4px;
+    }
+
+    .chapter-title {
+      font-size: 14px;
+      color: #212529;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chapter-url {
+      font-size: 11px;
+      color: #6c757d;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chapter-stats {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 11px;
+      color: #6c757d;
+    }
+
+    .chapters-panel.collapsed .chapters-content {
+      display: none;
+    }
+
+    .page-indicator {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(102, 126, 234, 0.95);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 24px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+      display: none;
+      animation: slideUp 0.3s ease;
+    }
+
+    .page-indicator.show {
+      display: block;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+
+    .page-indicator .page-number {
+      color: #f093fb;
+    }
+
+    #player {
+      padding-right: 340px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎬 跨页录制回放</h1>
+      <p id="recordingInfo">加载中...</p>
+    </div>
+
+    <div class="controls">
+      <button id="playPauseBtn" class="btn btn-primary">⏸️ 暂停</button>
+      <button id="restartBtn" class="btn btn-secondary">🔄 重新播放</button>
+      <button id="downloadBtn" class="btn btn-secondary">💾 导出数据</button>
+      <div class="divider"></div>
+      <button id="zoomOutBtn" class="btn btn-secondary">➖ 缩小</button>
+      <span id="zoomLevel" class="zoom-level">100%</span>
+      <button id="zoomInBtn" class="btn btn-secondary">➕ 放大</button>
+      <button id="zoomResetBtn" class="btn btn-secondary">↩️ 重置</button>
+      <button id="autoFitBtn" class="btn btn-secondary">📐 自动适应</button>
+      <div class="divider"></div>
+      <button id="fixPositionBtn" class="btn btn-warning">🔧 修复定位</button>
+    </div>
+
+    <div class="info-panel">
+      <div class="info-item">
+        <span class="label">URL:</span>
+        <span id="urlInfo">-</span>
+      </div>
+      <div class="info-item">
+        <span class="label">页面数:</span>
+        <span id="pageCountInfo">-</span>
+      </div>
+      <div class="info-item">
+        <span class="label">事件数:</span>
+        <span id="eventCountInfo">-</span>
+      </div>
+      <div class="info-item">
+        <span class="label">时长:</span>
+        <span id="durationInfo">-</span>
+      </div>
+    </div>
+
+    <div id="player"></div>
+  </div>
+
+  <div class="chapters-panel" id="chaptersPanel">
+    <div class="chapters-header">
+      <span>📄 页面列表</span>
+      <span class="chapters-toggle" id="chaptersToggle">−</span>
+    </div>
+    <div class="chapters-content" id="chaptersContent">
+      <div style="text-align: center; padding: 20px; color: #6c757d;">
+        加载中...
+      </div>
+    </div>
+  </div>
+
+  <div class="page-indicator" id="pageIndicator">
+    <span class="page-number">1</span> / <span id="totalPages">3</span>: <span id="currentPageTitle">页面标题</span>
+  </div>
+
+  <script src="lib/rrweb-player.min.js"></script>
+  <script src="indexeddb-storage.js"></script>
+  <script src="replay-crosspage.js"></script>
+</body>
+</html>
